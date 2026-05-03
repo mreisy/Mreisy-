@@ -1,0 +1,176 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  LayoutDashboard, Users, ShoppingCart, Package, FileText, 
+  Settings, Bell, Search, Sun, Moon, LogIn, Calculator, 
+  TrendingUp, Wallet, Landmark, ChevronRight, Download, Plus, Edit, Trash
+} from 'lucide-react';
+
+// --- المكونات الرئيسية ---
+
+const App = () => {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [darkMode, setDarkMode] = useState(true);
+  const [currentTab, setCurrentTab] = useState('dashboard');
+
+  // شاشة تسجيل الدخول
+  if (!isLoggedIn) {
+    return <LoginScreen onLogin={() => setIsLoggedIn(true)} />;
+  }
+
+  return (
+    <div className={`${darkMode ? 'bg-[#121212] text-white' : 'bg-gray-50 text-black'} min-h-screen flex dir-rtl`}>
+      {/* Sidebar - القائمة الجانبية */}
+      <aside className="w-64 bg-[#1e1e1e] border-l border-orange-600/20 p-4 flex flex-col">
+        <div className="flex items-center gap-3 mb-10 px-2">
+          <div className="w-10 h-10 bg-orange-600 rounded-lg flex items-center justify-center">
+            <Calculator size={24} color="white" />
+          </div>
+          <h1 className="text-xl font-bold text-orange-500">نظام المحاسبة</h1>
+        </div>
+        
+        <nav className="flex-1 space-y-2">
+          <MenuItem icon={<LayoutDashboard size={20}/>} label="لوحة التحكم" active={currentTab === 'dashboard'} onClick={() => setCurrentTab('dashboard')} />
+          <MenuItem icon={<FileText size={20}/>} label="شجرة الحسابات" onClick={() => setCurrentTab('chart')} />
+          <MenuItem icon={<TrendingUp size={20}/>} label="المبيعات والمشتريات" onClick={() => setCurrentTab('sales')} />
+          <MenuItem icon={<Package size={20}/>} label="المخازن" onClick={() => setCurrentTab('stock')} />
+          <MenuItem icon={<Users size={20}/>} label="الموظفين والرواتب" onClick={() => setCurrentTab('hr')} />
+          <MenuItem icon={<Landmark size={20}/>} label="البنوك والحوالات" onClick={() => setCurrentTab('banks')} />
+          <MenuItem icon={<Settings size={20}/>} label="الإعدادات" onClick={() => setCurrentTab('settings')} />
+        </nav>
+      </aside>
+
+      {/* Main Content - المحتوى الرئيسي */}
+      <main className="flex-1 flex flex-col">
+        {/* Header - الرأس */}
+        <header className="h-16 border-b border-orange-600/10 flex items-center justify-between px-6 bg-[#1e1e1e]">
+          <div className="flex items-center gap-4 bg-[#2a2a2a] px-3 py-1.5 rounded-full w-96">
+            <Search size={18} className="text-gray-400" />
+            <input type="text" placeholder="بحث في النظام..." className="bg-transparent border-none outline-none text-sm w-full" />
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <button onClick={() => setDarkMode(!darkMode)} className="p-2 hover:bg-orange-600/10 rounded-full">
+              {darkMode ? <Sun size={20} className="text-orange-500" /> : <Moon size={20} />}
+            </button>
+            <div className="relative">
+              <Bell size={20} className="text-gray-400" />
+              <span className="absolute -top-1 -right-1 bg-orange-600 w-4 h-4 text-[10px] flex items-center justify-center rounded-full">3</span>
+            </div>
+            <div className="h-8 w-[1px] bg-gray-700 mx-2"></div>
+            <span className="text-sm font-medium">المدير العام</span>
+          </div>
+        </header>
+
+        {/* Dynamic Section */}
+        <section className="p-6 overflow-y-auto">
+          <DashboardHome />
+        </section>
+      </main>
+    </div>
+  );
+};
+
+// --- المكونات الفرعية (Sub-Components) ---
+
+const LoginScreen = ({ onLogin }) => {
+  const [user, setUser] = useState('');
+  const [pass, setPass] = useState('');
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (user === 'admin' && pass === '123') onLogin();
+    else alert("بيانات الدخول خاطئة!");
+  };
+
+  return (
+    <div className="min-h-screen bg-[#121212] flex items-center justify-center font-sans">
+      <div className="bg-[#1e1e1e] p-10 rounded-2xl border border-orange-600/20 w-full max-w-md shadow-2xl">
+        <div className="text-center mb-8">
+          <div className="inline-block p-4 bg-orange-600 rounded-full mb-4">
+            <LogIn size={32} color="white" />
+          </div>
+          <h2 className="text-3xl font-bold text-white">تسجيل الدخول</h2>
+          <p className="text-gray-400 mt-2">نظام الإدارة المحاسبية الشامل</p>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <label className="block text-sm text-gray-400 mb-2">اسم المستخدم</label>
+            <input value={user} onChange={e => setUser(e.target.value)} className="w-full bg-[#2a2a2a] border border-gray-700 p-3 rounded-lg focus:border-orange-500 outline-none text-white text-center" placeholder="admin" />
+          </div>
+          <div>
+            <label className="block text-sm text-gray-400 mb-2">كلمة المرور</label>
+            <input type="password" value={pass} onChange={e => setPass(e.target.value)} className="w-full bg-[#2a2a2a] border border-gray-700 p-3 rounded-lg focus:border-orange-500 outline-none text-white text-center" placeholder="123" />
+          </div>
+          <button className="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-lg transition-all shadow-lg shadow-orange-600/20">دخول</button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const DashboardHome = () => (
+  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <StatCard title="إجمالي المبيعات" value="45,230 JOD" icon={<TrendingUp size={24}/>} color="text-green-500" />
+    <StatCard title="المشتريات" value="12,850 JOD" icon={<ShoppingCart size={24}/>} color="text-orange-500" />
+    <StatCard title="صافي الربح" value="+32.4%" icon={<Wallet size={24}/>} color="text-blue-500" />
+    <StatCard title="إجمالي الرواتب" value="8,400 JOD" icon={<Users size={24}/>} color="text-red-500" />
+    
+    <div className="col-span-1 lg:col-span-3 bg-[#1e1e1e] p-6 rounded-xl border border-gray-800">
+      <div className="flex justify-between items-center mb-6">
+        <h3 className="font-bold">أحدث القيود اليومية</h3>
+        <button className="bg-orange-600 text-xs px-4 py-2 rounded-md hover:bg-orange-700 flex items-center gap-2">
+          <Plus size={14} /> قيد جديد
+        </button>
+      </div>
+      <table className="w-full text-right text-sm">
+        <thead className="text-gray-400 border-b border-gray-800">
+          <tr>
+            <th className="pb-3 px-2">رقم القيد</th>
+            <th className="pb-3 px-2">التاريخ</th>
+            <th className="pb-3 px-2">البيان</th>
+            <th className="pb-3 px-2 text-left">المبلغ</th>
+            <th className="pb-3 px-2">الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-800">
+          <TableRow id="#JV-001" date="2026-05-03" note="مشتريات مواد خام" amount="500.00" />
+          <TableRow id="#JV-002" date="2026-05-02" note="فاتورة مبيعات نقدية" amount="1,200.00" />
+        </tbody>
+      </table>
+    </div>
+  </div>
+);
+
+// المكونات الصغيرة (Helper Components)
+const MenuItem = ({ icon, label, active, onClick }) => (
+  <div onClick={onClick} className={`flex items-center gap-4 px-4 py-3 rounded-lg cursor-pointer transition-all ${active ? 'bg-orange-600 text-white shadow-lg' : 'text-gray-400 hover:bg-white/5 hover:text-white'}`}>
+    {icon}
+    <span className="text-sm font-medium">{label}</span>
+  </div>
+);
+
+const StatCard = ({ title, value, icon, color }) => (
+  <div className="bg-[#1e1e1e] p-6 rounded-xl border border-gray-800 hover:border-orange-600/30 transition-all shadow-xl">
+    <div className={`mb-4 ${color}`}>{icon}</div>
+    <div className="text-gray-400 text-xs mb-1">{title}</div>
+    <div className="text-2xl font-bold">{value}</div>
+  </div>
+);
+
+const TableRow = ({ id, date, note, amount }) => (
+  <tr className="hover:bg-white/5 transition-colors">
+    <td className="py-4 px-2 font-mono text-orange-500">{id}</td>
+    <td className="py-4 px-2 text-gray-300">{date}</td>
+    <td className="py-4 px-2">{note}</td>
+    <td className="py-4 px-2 text-left font-bold">{amount} JOD</td>
+    <td className="py-4 px-2">
+      <div className="flex gap-2 justify-center">
+        <button className="p-1.5 text-blue-400 hover:bg-blue-400/10 rounded"><Edit size={16}/></button>
+        <button className="p-1.5 text-red-400 hover:bg-red-400/10 rounded"><Trash size={16}/></button>
+        <button className="p-1.5 text-gray-400 hover:bg-gray-400/10 rounded"><Download size={16}/></button>
+      </div>
+    </td>
+  </tr>
+);
+
+export default App;
